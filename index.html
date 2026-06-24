@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDO</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="todo">
+        <div class="heading">
+            <h1>ToDO_List</h1>
+        </div>
+
+        <div class="input" id="input-container">
+            <input type="text" class="input" id="input" placeholder="task">
+
+            <button class="adBtn" id="btn">Add</button>
+        </div>
+
+        <!-- <div class="button" id="btn">
+            
+        </div> -->
+
+        <div class="list" id="List">
+
+        </div>
+
+    </div>
+
+
+    <script>
+        const taskinput = document.getElementById("input");
+        const button = document.getElementById("btn");
+        const list = document.getElementById("List")
+
+        let task = JSON.parse(localStorage.getItem("task")) || [];
+
+        let editId = null;
+          renderTask();
+        button.addEventListener("click", () => {
+            if (taskinput.value.trim() === "") {
+                return;
+            }
+
+            if (editId !== null) {
+                task = task.map(item => {
+                    if (item.id === editId) {
+                        return { ...item, title: taskinput.value };
+                    }
+                    return item;
+                });
+                editId = null;
+            }
+            else {
+                const newTask = {
+                    id: Date.now(),
+                    title: taskinput.value
+                };
+
+                task.push(newTask);
+            }
+            taskinput.value = "";
+            renderTask();
+            saveTask();
+        });
+
+        function saveTask(){
+            localStorage.setItem("task",JSON.stringify(task));
+
+        }
+
+
+        function renderTask() {
+            list.innerHTML = "";
+            task.forEach(item => {
+                list.innerHTML += `<li>${item.title}
+                <button onclick="editTask(${item.id})">Edit</button>
+             <button onclick="deleteTask(${item.id})">Delete</button></li>`
+            })
+        }
+
+        function deleteTask(id) {
+            task = task.filter(item => item.id !== id);
+            renderTask();
+            saveTask();
+        }
+
+        function editTask(id) {
+            const selectedTask = task.find(item => item.id === id)
+            taskinput.value = selectedTask.title;
+            editId = id;
+            saveTask();
+        }
+
+        
+        
+
+
+
+
+
+
+
+    </script>
+</body>
+
+</html>
